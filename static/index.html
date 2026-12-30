@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KPDC Supply Desk · a team of AI agents (fictional)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#191A23; --lime:#B9FF66; --gray:#F3F3F3; --mute:#55565F; --pale:#C9CAD1; --bad:#A9271C; --bad-t:#FDECEA; --r:36px; --r2:20px; --ctl:14px; --edge:0 5px 0 var(--ink); }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; overflow-x:clip; }
+  body { margin:0; font:400 17px/1.5 "Space Grotesk","Century Gothic","Segoe UI",sans-serif; color:var(--ink); background:#fff; }
+  h1,h2,h3,p,ul,ol { margin:0; padding:0; } ul,ol { list-style:none; }
+  h1,h2,h3 { font-weight:500; line-height:1.2; text-wrap:balance; }
+  button,input,select { font:inherit; color:inherit; } button { cursor:pointer; } a { color:inherit; }
+  svg { flex:none; display:block; }
+  .hidden { display:none !important; }
+  [id] { scroll-margin-top:24px; }
+  :focus-visible { outline:3px solid var(--ink); outline-offset:3px; border-radius:8px; }
+  .dark :focus-visible { outline-color:var(--lime); }
+  .wrap { width:min(1240px,100% - 48px); margin-inline:auto; }
+  .mark { background:var(--lime); color:var(--ink); border-radius:7px; padding:0 8px; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+  .dark { background:var(--ink); color:#fff; }
+  .card { border:1px solid var(--ink); border-radius:var(--r); box-shadow:var(--edge); background:#fff; }
+  .card.dark { background:var(--ink); }
+  .label { display:block; font-size:16px; font-weight:600; }
+
+  /* header */
+  .top { display:flex; align-items:center; gap:16px 32px; padding-block:30px; }
+  .brand,.top nav { flex:none; white-space:nowrap; }
+  .brand { display:flex; align-items:center; gap:12px; font-weight:600; font-size:24px; letter-spacing:-.02em; margin-right:auto; text-decoration:none; }
+  .brand span { width:42px; height:42px; border-radius:50%; background:var(--ink); color:var(--lime); display:grid; place-items:center; }
+  .top nav { display:flex; gap:28px; } .top nav a { text-decoration:none; padding:10px 0; }
+  .top nav a:hover { text-decoration:underline; text-decoration-color:var(--lime); text-decoration-thickness:3px; text-underline-offset:7px; }
+  .badge { display:flex; align-items:center; gap:10px; min-width:0; border:1px solid var(--ink); border-radius:var(--ctl); padding:11px 18px; font-size:15px; }
+  .badge i { flex:none; width:10px; height:10px; border-radius:50%; border:1px solid var(--ink); } .badge.real i { background:var(--lime); }
+  .badge span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+  /* hero */
+  .hero { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,560px); gap:48px; align-items:end; padding-top:20px; }
+  .hero > div { padding-bottom:84px; }
+  .hero h1 { font-size:clamp(40px,4.9vw,64px); line-height:1.1; letter-spacing:-.025em; }
+  .hero p { margin-top:26px; font-size:20px; max-width:48ch; }
+  .hero svg { width:100%; height:auto; }
+
+  /* report form */
+  .search { position:relative; border-radius:var(--r); padding:40px 44px 32px; }
+  .fields { display:grid; grid-template-columns:1.3fr 1fr .9fr 1.15fr auto; gap:18px; align-items:end; }
+  .f label { display:block; margin-bottom:8px; font-size:16px; }
+  .f select,.f input,.codebox input { width:100%; height:60px; padding:0 18px; border:1px solid #fff; border-radius:var(--ctl); background:#fff; color:var(--ink); font-weight:500; }
+  .money { position:relative; } .money span { position:absolute; left:18px; top:17px; color:var(--mute); } .money span:last-child { left:auto; right:18px; } .money input { padding:0 60px 0 48px; }
+  .money input::-webkit-inner-spin-button { display:none; } .money input { -moz-appearance:textfield; appearance:textfield; }
+  .btn { min-height:60px; padding:10px 28px; border:1px solid var(--ink); border-radius:var(--ctl); background:#fff; font-weight:500; font-size:18px; transition:background-color .15s,color .15s; }
+  .btn:hover { background:var(--ink); color:#fff; }
+  .btn.go { background:var(--lime); border-color:var(--lime); color:var(--ink); } .btn.go:hover { background:#fff; border-color:#fff; } .btn:disabled { opacity:.75; cursor:wait; }
+  .dark .btn:not(.go) { background:transparent; border-color:#fff; color:#fff; } .dark .btn:not(.go):hover { background:#fff; color:var(--ink); }
+  .under { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:24px; font-size:16px; }
+  .chip { min-height:44px; border:1px solid #6B6C78; border-radius:99px; background:none; padding:6px 18px; font-size:16px; } .chip:hover { background:var(--lime); border-color:var(--lime); color:var(--ink); }
+  .codebox { margin-left:auto; display:flex; align-items:center; gap:12px; white-space:nowrap; } .codebox input { height:44px; width:180px; }
+  .note,.error { margin-top:20px; border-radius:var(--r2); padding:16px 24px; border:1px solid var(--ink); background:var(--gray); } .error { background:var(--bad-t); border-color:var(--bad); color:var(--bad); }
+
+  /* result workspace */
+  .work { display:grid; grid-template-columns:minmax(0,1fr) 400px; gap:32px; align-items:start; margin-top:48px; }
+  .pad { padding:36px; }
+  .working { display:flex; align-items:center; gap:14px; font-size:22px; font-weight:500; margin-bottom:26px; }
+  .spin { width:22px; height:22px; color:var(--ink); animation:s 1.6s linear infinite; } @keyframes s { to { transform:rotate(360deg); } }
+  .sk { border-radius:var(--r2); background:var(--gray); animation:sk 1.2s ease-in-out infinite alternate; } @keyframes sk { to { background:#E4E5E8; } }
+  #result { overflow:hidden; }
+  .route { padding:36px 36px 0; }
+  .route .cities { display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; font-size:36px; font-weight:500; line-height:1.2; letter-spacing:-.02em; }
+  .meta { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; } .pill,.tag { border:1px solid var(--ink); border-radius:99px; padding:3px 13px; font-size:15px; }
+  .status { display:flex; gap:14px; margin:26px 36px 0; padding:18px 22px; border-radius:var(--r2); border:1px solid var(--ink); }
+  .status b { display:block; font-weight:600; font-size:18px; } .status div > span { display:block; }
+  .status.good { background:var(--lime); } .status.warn { background:var(--gray); } .status.fail { background:var(--bad-t); border-color:var(--bad); color:var(--bad); }
+  .legs,.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:20px; padding:20px 36px 0; }
+  .leg,.box { border-radius:var(--r2); padding:24px; } .leg { background:var(--gray); display:flex; flex-direction:column; gap:16px; } .box { border:1px solid var(--ink); }
+  .leg header { display:flex; gap:14px; align-items:center; } .leg header b { display:block; font-weight:600; line-height:1.3; } .leg header small { font-size:15px; color:var(--mute); display:block; line-height:1.35; }
+  .ico { flex:none; width:48px; height:48px; border-radius:50%; display:grid; place-items:center; background:var(--ink); color:var(--lime); }
+  .facts { display:flex; flex-wrap:wrap; gap:8px; } .tag { background:#fff; }
+  .sum { margin-top:auto; padding-top:14px; border-top:1px solid var(--ink); display:flex; justify-content:space-between; gap:10px; align-items:baseline; } .sum b { font-weight:600; }
+  .rowp { display:flex; justify-content:space-between; gap:10px; padding:5px 0; } .rowp:first-child { margin-top:10px; } .rowp.total { border-top:1px solid var(--ink); margin-top:8px; padding-top:12px; font-weight:600; font-size:21px; }
+  .rowp,.sum b,.stat b { font-variant-numeric:tabular-nums; }
+  .bar { height:16px; border:1px solid var(--ink); border-radius:99px; overflow:hidden; margin:14px 0 8px; } .bar i { display:block; height:100%; background:var(--lime); border-right:1px solid var(--ink); transition:width .6s ease; } .bar.over i { background:var(--bad); }
+  .barnote { font-size:15px; } .bar.over + .barnote { color:var(--bad); }
+  .checks { display:grid; gap:12px; margin-top:14px; } .checks li { display:flex; gap:12px; line-height:1.4; } .checks .dot { flex:none; width:26px; height:26px; border-radius:50%; display:grid; place-items:center; background:var(--ink); color:var(--lime); font-size:15px; } .checks .no { color:var(--bad); } .checks .no .dot { background:var(--bad); color:#fff; }
+  .said { padding:28px 36px 32px; } .said .label { margin-bottom:4px; } .said > span:last-child { overflow-wrap:anywhere; }
+  .gate { padding:32px 36px 36px; } .gate h2 { font-size:28px; } .gate p { margin:12px 0 22px; color:var(--pale); max-width:62ch; } .btns { display:flex; flex-wrap:wrap; gap:14px; } .btns .go { order:-1; min-width:170px; }
+  .log { display:grid; gap:10px; } .log:not(:empty) { margin-top:20px; } .log li { border:1px solid #6B6C78; border-radius:var(--ctl); padding:13px 18px; } .log .yes { border-color:var(--lime); color:var(--lime); } .log .no { border-color:#FFB4AB; color:#FFB4AB; }
+  .nobook { padding:22px 36px 28px; border-top:1px solid var(--ink); }
+
+  /* who did what */
+  .activity { padding:32px 26px 26px; } .activity h2 { font-size:28px; margin-bottom:16px; }
+  .request { font-size:15px; background:var(--gray); border-radius:var(--ctl); padding:13px 16px; margin-bottom:14px; }
+  .agent { border:1px solid var(--ink); border-radius:var(--r2); margin-bottom:12px; overflow:hidden; opacity:0; transform:translateY(8px); transition:opacity .3s,transform .3s; } .agent.show { opacity:1; transform:none; }
+  .agent > header { display:flex; align-items:center; gap:12px; padding:14px; } .agent.sup > header { background:var(--lime); }
+  .agent .who { flex:none; width:38px; height:38px; border-radius:50%; background:var(--ink); color:var(--lime); display:grid; place-items:center; font-weight:600; } .agent.down .who { background:var(--bad); color:#fff; }
+  .agent b { display:block; text-transform:capitalize; font-weight:600; line-height:1.3; } .agent small { display:block; font-size:14px; line-height:1.3; } .agent .n { margin-left:auto; text-align:right; white-space:nowrap; font-size:14px; line-height:1.4; }
+  .agent details { border-top:1px solid var(--ink); padding:4px 14px 10px; } .agent summary { cursor:pointer; font-size:15px; padding:8px 0; } .down-note { padding:10px 14px; background:var(--bad-t); color:var(--bad); font-size:15px; overflow-wrap:anywhere; }
+  .tl { margin:6px 0; font-size:14px; } .tl .k { display:block; font-weight:600; } .tl code { font:13px/1.5 Consolas,Menlo,monospace; overflow-wrap:anywhere; } .tl.bad { color:var(--bad); }
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); margin:20px 0 14px; } .stat + .stat { border-left:1px solid var(--ink); padding-left:14px; } .stat b { display:block; font-size:32px; font-weight:500; line-height:1.1; } .stat span { font-size:15px; } .sent { font-size:15px; color:var(--mute); }
+
+  /* explaining sections */
+  .section { margin-top:120px; }
+  .head { display:flex; align-items:center; gap:36px; margin-bottom:56px; } .head h2 { font-size:40px; flex:none; max-width:100%; } .head p { max-width:56ch; }
+  .crew { display:grid; grid-template-columns:repeat(3,1fr); gap:32px; }
+  .crew article { display:flex; flex-direction:column; padding:32px; } .crew h3 { font-size:26px; } .crew p { margin-top:14px; } .crew svg { width:150px; height:120px; margin:0 0 24px; }
+  .crew .boss { grid-column:1 / -1; display:grid; grid-template-columns:1fr 330px; gap:40px; align-items:center; background:var(--lime); padding:44px 48px; } .boss h3 { font-size:34px; } .boss p { max-width:54ch; font-size:19px; } .crew .boss svg { width:100%; height:auto; margin:0; }
+  .crew .mid { background:var(--gray); }
+  .path { display:grid; grid-template-columns:repeat(4,1fr); border-radius:var(--r); padding:56px 48px; } .path li { padding-right:30px; } .path li + li { border-left:1px solid #6B6C78; padding-left:30px; } .path li:last-child { padding-right:0; }
+  .path b { display:block; font-weight:500; font-size:52px; line-height:1; color:var(--lime); } .path h3 { font-size:23px; margin:22px 0 10px; } .path p { color:var(--pale); }
+
+  /* network map */
+  .net { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,640px); background:var(--gray); border-radius:var(--r); overflow:hidden; } .net > div:first-child { padding:52px 48px; display:flex; flex-direction:column; align-items:flex-start; }
+  .net h2 { font-size:40px; } .net p { margin-top:22px; } .key { display:grid; gap:10px; margin:28px 0 36px; } .key li { display:flex; align-items:center; gap:12px; } .key i,.city i { flex:none; width:18px; height:18px; border-radius:50%; border:2px solid var(--ink); background:#fff; } .wh i { background:var(--lime) !important; }
+  .key .cross { background:var(--ink); } .pick { margin-top:auto !important; font-size:22px; font-weight:500; margin-bottom:16px; }
+  .btn.black { background:var(--ink); color:#fff; } .btn.black:hover { background:var(--lime); color:var(--ink); }
+  .map { position:relative; aspect-ratio:1; margin:24px 24px 24px 0; background:#fff; border:1px solid var(--ink); border-radius:26px; overflow:hidden; } .map svg { position:absolute; inset:0; width:100%; height:100%; }
+  .city { position:absolute; transform:translate(-22px,-50%); display:flex; align-items:center; gap:7px; height:40px; padding:0 8px 0 13px; border:0; background:none; font-size:16px; white-space:nowrap; } .city.l { flex-direction:row-reverse; transform:translate(calc(-100% + 22px),-50%); padding:0 13px 0 8px; }
+  .city:hover span { text-decoration:underline; text-underline-offset:4px; } .city[aria-pressed=true] { z-index:1; font-weight:700; } .city[aria-pressed=true] i { box-shadow:0 0 0 5px var(--ink); } .city[aria-pressed=true] { gap:12px; }
+
+  footer { margin-top:120px; border-radius:var(--r) var(--r) 0 0; padding:44px 48px; display:flex; flex-wrap:wrap; gap:14px 48px; justify-content:space-between; } footer p { max-width:62ch; }
+
+  @media (max-width:1100px) {
+    .hero { grid-template-columns:1fr 1fr; gap:24px; } .hero > div { padding-bottom:44px; }
+    .fields { grid-template-columns:1fr 1fr; } .fields .btn { grid-column:1 / -1; } .work { grid-template-columns:minmax(0,1fr); }
+    .codebox { margin-left:0; } .path { grid-template-columns:1fr 1fr; gap:44px 0; } .path li:nth-child(3) { border:0; padding-left:0; }
+    .net { grid-template-columns:1fr; } .net > div:first-child { padding:40px 36px 12px; } .map { margin:24px; } .pick { margin-top:0 !important; } .key { margin:22px 0 26px; }
+    .section,footer { margin-top:88px; } .crew { gap:22px; } .crew article { padding:26px; } .crew .boss { grid-template-columns:1fr 240px; padding:34px; }
+  }
+  @media (max-width:900px) { .top nav { display:none; } }
+  @media (max-width:760px) {
+    :root { --r:30px; } .wrap { width:calc(100% - 32px); }
+    .top { flex-wrap:wrap; padding-block:20px; } .top nav { display:none; } .brand { font-size:21px; } .badge { max-width:100%; padding:8px 14px; }
+    .hero { grid-template-columns:1fr; gap:0; padding-top:12px; } .hero > div { padding-bottom:20px; } .hero p { font-size:18px; margin-top:18px; }
+    .search { padding:28px 22px 24px; } .fields { gap:16px 12px; } .f:first-child,.f:nth-child(4) { grid-column:1 / -1; } .chip { width:100%; border-radius:var(--ctl); text-align:left; } .codebox { width:100%; } .codebox input { flex:1; min-width:0; }
+    .f { display:flex; flex-direction:column; justify-content:flex-end; }
+    .legs,.grid2,.crew,.crew .boss,.path { grid-template-columns:1fr; } .route { padding:26px 22px 0; } .route .cities { font-size:28px; } .status { margin:20px 22px 0; } .legs,.grid2 { padding:16px 22px 0; } .said,.gate { padding:24px 22px 28px; } .nobook { padding:20px 22px; } .btns .btn { width:100%; } .pad { padding:24px; } .activity { padding:26px 18px; }
+    .head { flex-direction:column; align-items:flex-start; gap:18px; margin-bottom:32px; } .head h2,.net h2 { font-size:33px; } .section,footer { margin-top:72px; }
+    .crew .boss svg { max-width:300px; } .path { padding:36px 28px; gap:28px; } .path li,.path li + li { padding:0; border:0; } .path li + li { border-top:1px solid #6B6C78; padding-top:28px; }
+    .net > div:first-child { padding:32px 24px 8px; } .map { margin:16px; } .city { font-size:14px; height:32px; gap:5px; } .key i,.city i { width:14px; height:14px; } .city { transform:translate(-20px,-50%); } .city.l { transform:translate(calc(-100% + 20px),-50%); } .city[data-city=Visakhapatnam] span { position:absolute; top:26px; right:6px; } footer { padding:34px 26px; }
+  }
+  @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } * { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<header class="top wrap">
+  <a class="brand" href="/"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 1 3 14h7l-1 9 12-14h-8z"/></svg></span>KPDC Supply Desk</a>
+  <nav aria-label="Main"><a href="#team">The team</a><a href="#how">How it works</a><a href="#network">Network</a></nav>
+  <div id="badge" class="badge" title="Which model runs the agents"><i></i><span>Model: loading ...</span></div>
+</header>
+
+<main>
+<section class="hero wrap">
+  <div><h1>A transformer fails.<br>A team of agents finds the replacement.</h1>
+  <p>Three specialists search stock, suppliers and routes. Code checks their plan, and nothing is reserved or ordered until you approve.</p></div>
+  <svg viewBox="0 0 560 430" fill="none" stroke="#191A23" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round" role="img" aria-label="A power transformer on a truck, below power lines">
+    <!-- pylon and lines -->
+    <path stroke-width="1.500" d="M84 74C200 128 330 128 560 52M36 104c150 62 330 66 524 4M132 104c140 40 280 40 428-14"/>
+    <path d="M84 30 50 400M84 30l34 370M36 74h96M24 104h120M36 74l48-22 48 22M24 104l60-30 60 30M72 150h24M66 214h36M60 284h48M72 150l30 64-42 70 54 90M96 150l-30 64 42 70-54 90"/>
+    <path fill="#B9FF66" d="M30 104h10v16H30zM128 104h10v16h-10z"/>
+    <!-- truck bed -->
+    <path fill="#191A23" d="M150 340h300v20H150z"/><path fill="#fff" d="M450 252h58l38 48v60h-96z"/><path fill="#B9FF66" d="M466 268h34l24 32h-58z"/><path d="M466 318h16"/>
+    <!-- transformer -->
+    <rect x="196" y="196" width="196" height="144" rx="8" fill="#fff"/><path fill="#191A23" d="M186 182h216v16H186z"/>
+    <path fill="#B9FF66" d="M212 214h18v110h-18zM236 214h18v110h-18zM334 214h18v110h-18zM358 214h18v110h-18z"/>
+    <path fill="#191A23" d="m302 216-34 52h22l-6 46 38-58h-24z"/>
+    <rect x="342" y="136" width="62" height="30" rx="15" fill="#fff"/><path d="M360 166v16M386 166v16"/>
+    <!-- bushings -->
+    <g fill="#fff"><path d="M216 182v-60M256 182v-60M296 182v-60" stroke-width="7"/><rect x="202" y="160" width="28" height="9" rx="4"/><rect x="204" y="146" width="24" height="9" rx="4"/><rect x="206" y="132" width="20" height="9" rx="4"/><rect x="242" y="160" width="28" height="9" rx="4"/><rect x="244" y="146" width="24" height="9" rx="4"/><rect x="246" y="132" width="20" height="9" rx="4"/><rect x="282" y="160" width="28" height="9" rx="4"/><rect x="284" y="146" width="24" height="9" rx="4"/><rect x="286" y="132" width="20" height="9" rx="4"/></g>
+    <!-- wheels -->
+    <g fill="#fff"><circle cx="196" cy="372" r="26"/><circle cx="256" cy="372" r="26"/><circle cx="388" cy="372" r="26"/><circle cx="500" cy="372" r="26"/></g><g fill="#B9FF66"><circle cx="196" cy="372" r="10"/><circle cx="256" cy="372" r="10"/><circle cx="388" cy="372" r="10"/><circle cx="500" cy="372" r="10"/></g>
+    <path d="M0 400h560M556 330h-4M10 414h70M120 414h180M340 414h40"/>
+  </svg>
+</section>
+
+<div class="wrap">
+  <form id="form" class="search dark" autocomplete="off">
+    <div class="fields">
+      <div class="f"><label for="substation">Substation with the fault</label><select id="substation"></select></div>
+      <div class="f"><label for="mva">Rating lost</label><select id="mva"></select></div>
+      <div class="f"><label for="days">Restore within (days)</label><input id="days" type="number" min="1" max="120" value="30" required></div>
+      <div class="f"><label for="budget">Budget</label><div class="money"><span>Rs</span><input id="budget" type="number" min="1" max="1000" step="1" value="120" required><span>lakh</span></div></div>
+      <button id="go" class="btn go" type="submit">Find a replacement</button>
+    </div>
+    <div class="under">
+      <span>Try:</span>
+      <button class="chip" type="button" data-t="Hosur,16,30,120">Hosur: a spare in stock</button>
+      <button class="chip" type="button" data-t="Hyderabad,16,30,120">Hyderabad: a supplier order</button>
+      <button class="chip" type="button" data-t="Hosur,16,2,120">Only 2 days: nothing fits</button>
+      <label id="codebox" class="codebox hidden"><span>Access code</span><input id="code" type="password" autocomplete="off" placeholder="from the owner"></label>
+    </div>
+  </form>
+  <div id="note" class="note hidden"></div>
+  <div id="error" class="error hidden" role="alert"></div>
+
+  <div id="work" class="work hidden">
+    <section aria-label="Replacement plan">
+      <div id="loading" class="card pad hidden">
+        <div class="working" role="status"><svg class="spin" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0c1 8 4 11 12 12-8 1-11 4-12 12-1-8-4-11-12-12C8 11 11 8 12 0Z"/></svg><span>The team is working <span id="secs" aria-hidden="true"></span></span></div>
+        <div class="sk" style="height:44px;width:60%"></div><div class="sk" style="height:140px;margin-top:20px"></div><div class="sk" style="height:110px;margin-top:20px"></div>
+      </div>
+      <div id="result" class="card hidden">
+        <div class="route"><div class="cities"><span id="r-from"></span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="to"><path d="M3 12h17M13 5l7 7-7 7"/></svg><span id="r-to" class="mark"></span></div><div id="r-meta" class="meta"></div></div>
+        <div id="status" class="status" role="status"></div>
+        <div id="legs" class="legs"></div>
+        <div id="grid2" class="grid2">
+          <div class="box"><span class="label">Cost summary</span><div id="prices"></div><div id="bar" class="bar"><i></i></div><div id="barnote" class="barnote"></div></div>
+          <div class="box"><span class="label">The critic: code, not a model</span><ul id="checks" class="checks"></ul></div>
+        </div>
+        <div class="said"><span class="label">The supervisor's answer</span><span id="answer"></span></div>
+        <div id="gate" class="gate dark hidden">
+          <h2>Your approval</h2>
+          <p>No agent holds a tool that reserves or orders. Only the executor, which is plain code, can act, and only after a person says yes.</p>
+          <div class="btns"><button id="noapprove" class="btn" type="button">Try to act without approval</button><button id="approve" class="btn go" type="button">Approve</button></div>
+          <ul id="gatelog" class="log" aria-live="polite"></ul>
+        </div>
+        <p id="nobook" class="nobook hidden"></p>
+      </div>
+    </section>
+    <aside class="card activity">
+      <h2>Who did what</h2>
+      <p id="request" class="request hidden"></p>
+      <p id="idle" class="idle"></p>
+      <div id="agents"></div>
+      <div id="stats" class="stats hidden"></div>
+      <p id="sent" class="sent hidden"></p>
+    </aside>
+  </div>
+</div>
+
+<section class="section wrap" id="team">
+  <div class="head"><h2><span class="mark">The team</span></h2><p>One supervisor and three workers. Each gets only the tools its job needs.</p></div>
+  <div class="crew">
+    <article class="card boss"><div><h3>Supervisor</h3><p>Reads your fault report, hands each question to the right worker, compares the answers and proposes one plan.</p></div>
+      <svg viewBox="0 0 330 170" fill="none" stroke="#191A23" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M165 66v34M50 124v-24h230v24M165 100v24"/><circle cx="165" cy="40" r="32" fill="#191A23"/><path fill="#B9FF66" stroke="none" d="m170 20-20 24h13l-3 17 21-25h-14z"/><g fill="#fff"><circle cx="50" cy="142" r="24"/><circle cx="165" cy="142" r="24"/><circle cx="280" cy="142" r="24"/></g><path d="M39 137h22v15H39zM39 137l4-7h14l4 7M158 131h14v23h-14zM162 138h6M162 145h6M267 136h15v13h-15zM282 140h7l4 5v4h-11"/></svg></article>
+    <article class="card mid"><svg viewBox="0 0 150 120" fill="none" stroke="#191A23" stroke-width="2.500" stroke-linejoin="round" aria-hidden="true"><path fill="#fff" d="M8 112V46l66-36 66 36v66z"/><path fill="#191A23" d="M28 56h92v12H28z"/><path fill="#B9FF66" d="M34 84h28v28H34zM62 84h28v28H62z"/><path fill="#fff" d="M90 84h28v28H90z"/><path d="M48 84v8M76 84v8M104 84v8"/></svg><h3>Inventory</h3><p>Looks for a spare transformer in KPDC's own warehouses.</p></article>
+    <article class="card dark"><svg viewBox="0 0 150 120" fill="none" stroke="#191A23" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path fill="#B9FF66" d="M52 6h72v92H52z"/><path fill="#fff" d="M28 20h72v92H28z"/><path d="M42 40h30M42 56h44M42 72h44M42 88h20"/><circle cx="104" cy="88" r="23" fill="#191A23" stroke="#fff"/><path stroke="#B9FF66" stroke-width="4" d="m94 88 7 8 14-16"/></svg><h3>Procurement</h3><p>Asks the suppliers for quotes: price, lead time and on-time record.</p></article>
+    <article class="card mid"><svg viewBox="0 0 150 120" fill="none" stroke="#191A23" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path stroke-dasharray="1 9" stroke-width="4" d="M28 92c50 6 10-44 54-42 30 1 22-16 32-20"/><path fill="#B9FF66" d="M28 92C10 70 8 62 8 54a20 20 0 0 1 40 0c0 8-2 16-20 38Z"/><circle cx="28" cy="54" r="7" fill="#fff"/><path fill="#191A23" d="M118 40C104 24 104 18 104 14a14 14 0 0 1 28 0c0 4 0 10-14 26Z"/><path fill="#fff" d="M70 78h42v26H70zM112 86h16l12 11v7h-28z"/><g fill="#191A23"><circle cx="84" cy="106" r="8"/><circle cx="126" cy="106" r="8"/></g></svg><h3>Logistics</h3><p>Prices each route and counts the days on the road.</p></article>
+  </div>
+</section>
+
+<section class="section wrap" id="how">
+  <div class="head"><h2><span class="mark">From fault to order</span></h2><p>The agents only propose. Checking and acting are done by plain code, with you in between.</p></div>
+  <ol class="path dark">
+    <li><b>1</b><h3>You report the fault</h3><p>Give the substation, the rating lost, the deadline and the budget.</p></li>
+    <li><b>2</b><h3>The team plans</h3><p>The supervisor collects stock, quotes and routes, then picks an option.</p></li>
+    <li><b>3</b><h3>The critic checks</h3><p>Code re-reads the records and rejects wrong prices, dates or totals.</p></li>
+    <li><b>4</b><h3>You approve</h3><p>Only then can the executor reserve the spare or place the order.</p></li>
+  </ol>
+</section>
+
+<section class="section wrap" id="network"><div class="net">
+  <div><h2><span class="mark">The network</span></h2><p>Choose the city where the transformer failed. After a plan is made, its route is drawn here.</p>
+    <ul class="key"><li class="wh"><i></i>City with a KPDC warehouse</li><li><i></i>Substation only</li></ul>
+    <p class="pick" id="pick" aria-live="polite"></p><button class="btn black" type="button" id="tofault">Report this fault</button></div>
+  <div class="map" id="map"><svg aria-hidden="true" stroke="#191A23"><g id="grid" stroke="#DADBE0"></g><line id="line" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round" visibility="hidden"/></svg></div>
+</div></section>
+</main>
+
+<footer class="wrap dark"><p>KPDC is fictional. All stock, quotes, routes and prices are synthetic, and nothing is really reserved or ordered.</p><span>Built in the Multi-Agent Orchestration class.</span></footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const lakh = n => "Rs " + Number(n).toLocaleString("en-IN", {maximumFractionDigits: 2}) + " lakh";
+let planId = null;
+const ICON = {
+  item: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="14" height="12" rx="2"/><path d="M8 8V4M12 8V4M16 8V4M9 13h6M9 16h6"/></svg>',
+  truck: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h11v9H2zM13 10h4l4 3v3h-8z"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>',
+  good: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>',
+  warn: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.2"/></svg>' };
+const JOB = {supervisor: "Splits the work, combines the answers", inventory: "Looks in KPDC's own warehouses", procurement: "Asks the suppliers for quotes", logistics: "Prices and times each route"};
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+function icon(name, cls) { const s = el("span", cls || "ico"); s.innerHTML = ICON[name]; return s; }      // ICON holds fixed markup written above, never text from the server
+function show(id, on) { $(id).classList.toggle("hidden", !on); }
+function headers() { const h = {"Content-Type": "application/json"}; if ($("code").value) h["X-Access-Code"] = $("code").value; return h; }
+async function call(path, body) {
+  const r = await fetch(path, {method: "POST", headers: headers(), body: JSON.stringify(body)});
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "The request was not accepted (" + r.status + "). Check the form values.");
+  return data;
+}
+
+async function start() {
+  const info = await (await fetch("/api/info")).json();
+  $("badge").lastElementChild.textContent = "Model: " + info.model;
+  if (info.real_model) $("badge").classList.add("real");
+  if (info.note) { $("note").textContent = info.note; show("note", true); }
+  if (info.needs_access_code) show("codebox", true);
+  for (const c of info.cities) $("substation").append(new Option(c, c));
+  for (const m of info.ratings) $("mva").append(new Option(m + " MVA", m));
+  $("substation").value = "Hosur"; $("mva").value = "16"; pickCity();
+}
+for (const chip of document.querySelectorAll(".chip")) chip.addEventListener("click", () => {
+  const [s, m, d, b] = chip.dataset.t.split(",");
+  $("substation").value = s; $("mva").value = m; $("days").value = d; $("budget").value = b; pickCity();
+});
+
+function tl(key, node, cls) { const d = el("div", "tl" + (cls ? " " + cls : "")); d.append(el("span", "k", key), node); return d; }
+function short(v) { const s = typeof v === "string" ? v : JSON.stringify(v); return s.length > 260 ? s.slice(0, 260) + " ..." : s; }
+function agentCard(a) {
+  const down = !!a.error, box = el("div", "agent" + (a.name === "supervisor" ? " sup" : "") + (down ? " down" : "")), head = el("header"), t = el("div");
+  t.append(el("b", "", a.name), el("small", "", JOB[a.name] || ""));
+  const n = el("div", "n"); n.append(a.model_calls + " model call" + (a.model_calls === 1 ? "" : "s"), el("br"), a.tool_calls + " tool call" + (a.tool_calls === 1 ? "" : "s"));
+  head.append(el("span", "who", a.name[0].toUpperCase()), t, n); box.append(head);
+  if (down) box.append(el("div", "down-note", "No answer: " + a.error));
+  const d = el("details"); d.append(el("summary", "", "Allowed tools: " + a.tools));
+  for (const s of a.steps) { d.append(tl("act", el("code", "", s.tool + "(" + short(s.args) + ")"))); d.append(tl(s.ok ? "observe" : "error", el("code", "", short(s.result)), s.ok ? "" : "bad")); }
+  if (!a.steps.length) d.append(tl("act", el("span", "", "No tool call was made.")));
+  box.append(d); return box;
+}
+function leg(kind, title, sub, facts, sumLabel, sumValue) {
+  const box = el("div", "leg"), head = el("header"), t = el("div");
+  t.append(el("b", "", title), el("small", "", sub)); head.append(icon(kind, "ico"), t); box.append(head);
+  const f = el("div", "facts"); for (const x of facts) if (x) f.append(el("span", "tag", x)); box.append(f);
+  const s = el("div", "sum"); s.append(el("span", "", sumLabel), el("b", "", sumValue)); box.append(s);
+  return box;
+}
+function pricerow(label, value, cls) { const d = el("div", "rowp" + (cls ? " " + cls : "")); d.append(el("span", "", label), el("span", "", value)); return d; }
+
+function render(p) {
+  const f = p.fault, pl = p.plan, has = pl.possible, stock = (pl.option_id || "").startsWith("S-");
+  $("r-from").textContent = has ? pl.origin : "No source"; $("r-to").textContent = f.substation;
+  $("r-meta").replaceChildren(el("span", "pill", f.mva + " MVA lost"), el("span", "pill", "Restore within " + f.days + " days"), el("span", "pill", "Budget " + lakh(f.budget)));
+  const st = $("status"), kind = p.bookable ? "good" : has ? "fail" : "warn";
+  st.className = "status " + kind; st.replaceChildren(icon(kind === "good" ? "good" : "warn", "sicon"));
+  const txt = el("div"); txt.append(el("b", "", p.bookable ? "A replacement within the deadline and the budget" : has ? "The critic rejected this plan" : "No plan"),
+                                     el("span", "", p.bookable ? "The critic found nothing wrong. Review it and approve." : has ? "It is shown for your information and cannot be approved." : p.agents.some(a => a.error) ? "A call failed, so the team could not finish. See the answer below." : "The team said so plainly, without inventing an option."));
+  if (p.warning) txt.append(el("span", "", p.warning));
+  st.append(txt);
+  show("legs", has); show("grid2", has);
+  if (has) {
+    $("legs").replaceChildren(
+      leg("item", pl.rating_mva + " MVA transformer", (stock ? "A spare from KPDC stock, " : "A new unit from a supplier, ") + pl.option_id, ["From " + pl.origin, stock ? "Reserve from stock" : "Purchase order"], "Item", lakh(pl.item_lakh)),
+      leg("truck", pl.origin + " to " + f.substation, "Heavy transport by road", ["Ready on site in " + pl.days + " days", "Deadline " + f.days + " days"], "Freight", lakh(pl.freight_lakh)));
+    $("prices").replaceChildren(pricerow("Item", lakh(pl.item_lakh)), pricerow("Freight", lakh(pl.freight_lakh)), pricerow("Total", lakh(pl.total_lakh), "total"));
+    const pct = Math.min(100, Math.round(100 * pl.total_lakh / f.budget)), over = pl.total_lakh > f.budget, gap = Math.abs(f.budget - pl.total_lakh);
+    $("bar").className = "bar" + (over ? " over" : ""); $("bar").firstElementChild.style.width = pct + "%";
+    $("barnote").textContent = lakh(gap) + (over ? " over" : " under") + " the budget of " + lakh(f.budget);
+    const rows = p.critic.length ? p.critic.map(x => [false, x]) : [[true, "The option id exists in the records"], [true, "Item and freight match the records, and the total adds up"], [true, "Inside the deadline and the budget"]];
+    $("checks").replaceChildren();
+    for (const [ok, text] of rows) { const li = el("li", ok ? "" : "no"); li.append(el("span", "dot", ok ? "\u2713" : "\u2717"), el("span", "", text)); $("checks").append(li); }
+  }
+  $("answer").textContent = pl.message || (has ? "" : "No message.");
+  show("gate", p.bookable); show("nobook", !p.bookable);
+  $("nobook").textContent = has ? "NOT APPROVABLE: the critic found a problem, so there is nothing to approve." : "No plan was made, so there is nothing to check or approve.";
+  if (has) drawRoute(pl.origin, f.substation);
+  show("result", true);
+}
+
+$("form").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const go = $("go"), t0 = Date.now();
+  go.disabled = true; go.textContent = "Working ...";
+  for (const id of ["agents", "gatelog", "stats"]) $(id).replaceChildren();
+  for (const id of ["error", "result", "request", "stats", "sent"]) show(id, false);
+  show("work", true); show("loading", true); show("idle", true); drawRoute(); $("work").scrollIntoView({block: "start"}); $("idle").textContent = "Working ..."; $("approve").textContent = "Approve";
+  const tick = setInterval(() => { $("secs").textContent = Math.round((Date.now() - t0) / 1000) + " s"; }, 500);
+  try {
+    const p = await call("/api/plan", {substation: $("substation").value, mva: +$("mva").value, days: +$("days").value, budget: +$("budget").value});
+    planId = p.plan_id;
+    show("loading", false); show("idle", false);
+    $("request").textContent = "Sent to the supervisor: \u201C" + p.request + "\u201D"; show("request", true);
+    const cards = p.agents.map(agentCard); $("agents").append(...cards);
+    for (const c of cards) { await new Promise(r => setTimeout(r, 300)); c.classList.add("show"); }
+    for (const [k, v] of [["agents", p.agents.length], ["model calls", p.model_calls], ["tool calls", p.tool_calls]]) {
+      const s = el("div", "stat"); s.append(el("b", "", String(v)), el("span", "", k)); $("stats").append(s);
+    }
+    show("stats", true);
+    $("sent").textContent = Number(p.chars).toLocaleString("en-IN") + " characters were sent to the model in total. A team costs more model calls than one agent: that is the price of the separation."; show("sent", true);
+    render(p);
+  } catch (e) { show("loading", false); show("work", false); $("error").textContent = e.message; show("error", true); $("form").scrollIntoView({block: "start"}); }
+  clearInterval(tick); $("secs").textContent = ""; go.disabled = false; go.textContent = "Find a replacement";
+});
+
+async function act(approve) {
+  try {
+    const b = await call("/api/approve", {plan_id: planId, approve});
+    let text, cls;
+    if (!b.done) { text = "Refused by the tool layer: " + b.message + ". Actions on record: " + b.actions_on_record + "."; cls = "no"; }
+    else if (b.duplicate_request) { text = "Same request again (same idempotency key): still " + b.kind + " " + b.reference + ". Actions on record: " + b.actions_on_record + ", not " + b.approved_clicks + "."; cls = ""; }
+    else { text = "Done by the executor: " + b.kind + " " + b.reference + ", " + lakh(b.value_lakh) + ". Actions on record: " + b.actions_on_record + "."; cls = "yes"; $("approve").textContent = "Click approve again (a double click)"; }
+    $("gatelog").append(el("li", cls, text));
+  } catch (e) { $("gatelog").append(el("li", "no", e.message)); }
+}
+$("approve").addEventListener("click", () => act(true));
+$("noapprove").addEventListener("click", () => act(false));
+
+// --- The map: latitude, longitude and warehouses are copied from grid_data.py. "l" puts the name on the left of the dot. ---
+const PLACES = {Chennai: [13.08, 80.27, 1], Hosur: [12.74, 77.83, 0, "l"], Coimbatore: [11.02, 76.96, 1, "l"], Madurai: [9.93, 78.12, 0], Hyderabad: [17.39, 78.49, 1, "l"],
+                Pune: [18.52, 73.86, 1], Nagpur: [21.15, 79.09, 1], Visakhapatnam: [17.69, 83.22, 0, "l"]};
+const mapX = lon => (lon - 72.4) / 12.6 * 100, mapY = lat => (22.2 - lat) / 13.4 * 100;
+for (const [name, [lat, lon, warehouse, side]] of Object.entries(PLACES)) {
+  const b = el("button", "city" + (warehouse ? " wh" : "") + (side ? " l" : "")); b.type = "button"; b.dataset.city = name;
+  b.style.left = mapX(lon) + "%"; b.style.top = mapY(lat) + "%"; b.append(el("i"), el("span", "", name));
+  b.addEventListener("click", () => { $("substation").value = name; pickCity(); }); $("map").append(b);
+}
+$("grid").innerHTML = [1, 2, 3, 4, 5, 6, 7].map(i => `<line x1="${i * 12.5}%" x2="${i * 12.5}%" y1="0" y2="100%"/><line y1="${i * 12.5}%" y2="${i * 12.5}%" x1="0" x2="100%"/>`).join("");
+function pickCity() { const c = $("substation").value; $("pick").textContent = "Fault at " + c; for (const b of document.querySelectorAll(".city")) b.setAttribute("aria-pressed", b.dataset.city === c); drawRoute(); }
+function drawRoute(from, to) {
+  const a = PLACES[from], b = PLACES[to], line = $("line");
+  if (!a || !b || from === to) { line.setAttribute("visibility", "hidden"); return; }
+  for (const [k, v] of [["x1", mapX(a[1])], ["y1", mapY(a[0])], ["x2", mapX(b[1])], ["y2", mapY(b[0])]]) line.setAttribute(k, v + "%");
+  line.setAttribute("visibility", "visible"); $("pick").textContent = "Planned route: " + from + " to " + to;
+}
+$("substation").addEventListener("change", pickCity);
+$("tofault").addEventListener("click", () => { $("form").scrollIntoView({block: "start"}); $("go").focus({preventScroll: true}); });
+start();
+</script>
+</body>
+</html>
