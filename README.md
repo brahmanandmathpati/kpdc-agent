@@ -8,9 +8,13 @@
 ![Docker](https://img.shields.io/badge/Docker-191A23?style=for-the-badge&logo=docker&logoColor=B9FF66)
 [![License: MIT](https://img.shields.io/badge/License-MIT-B9FF66?style=for-the-badge&labelColor=191A23)](LICENSE)
 
-**[🚀 Quick start](#-quick-start)** &nbsp;&nbsp; **[🧠 How it works](#-how-it-works)** &nbsp;&nbsp; **[🎯 Challenges](#-try-these-challenges)** &nbsp;&nbsp; **[📚 Lessons](#-the-five-lessons)**
+A transformer fails. A team of AI agents finds a replacement, code checks the plan, and **nothing happens until you approve it**.
 
-[🤖 Models](#-choose-a-model) &nbsp;&nbsp; [🐳 Docker](#-run-it-in-docker) &nbsp;&nbsp; [🔌 API](#-the-api) &nbsp;&nbsp; [🛟 Help](#-something-went-wrong)
+<a href="https://kpdc-agent-awqk.onrender.com/"><img src="https://img.shields.io/badge/▶_Open_the_live_demo-B9FF66?style=for-the-badge&logoColor=191A23" alt="Open the live demo" height="40"></a>
+
+**[🌐 Live demo](#-live-demo)** &nbsp;&nbsp; **[🚀 Quick start](#-quick-start)** &nbsp;&nbsp; **[🧠 How it works](#-how-it-works)** &nbsp;&nbsp; **[🎯 Challenges](#-try-these-challenges)** &nbsp;&nbsp; **[📚 Lessons](#-the-five-lessons)**
+
+[🤖 Models](#-choose-a-model) &nbsp;&nbsp; [🐳 Docker](#-run-it-in-docker) &nbsp;&nbsp; [☁️ Deploy](#%EF%B8%8F-deploy-on-render) &nbsp;&nbsp; [🔌 API](#-the-api) &nbsp;&nbsp; [🛟 Help](#-something-went-wrong)
 
 <br>
 
@@ -31,6 +35,17 @@
 
 > [!NOTE]
 > KPDC is fictional. All stock, quotes, routes and prices are synthetic. Nothing is really reserved or ordered.
+
+## 🌐 Live demo
+
+**<https://kpdc-agent-awqk.onrender.com/>**
+
+It runs on Render with Claude Haiku.
+
+1. Open the link. After a quiet spell the first load can take up to a minute while the free server wakes up.
+2. Choose an example fault.
+3. Enter the access code. Running and approving plans needs it, because each plan uses a paid model. Ask the repository owner for the code.
+4. Read the plan, then approve it or leave it.
 
 ## 🚀 Quick start
 
@@ -336,9 +351,30 @@ Open <http://localhost:8080>. Leave out `--env-file .env` to use the stand-in.
 
 After a code change, run `docker rm -f kpdc`, then both commands again.
 
+## ☁️ Deploy on Render
+
+The live demo is built from this repository's `Dockerfile`.
+
+1. Fork or push this repository to your GitHub account.
+2. On [Render](https://dashboard.render.com), click **New → Web Service** and pick the repository.
+3. Set **Language** to **Docker** and choose an instance type.
+4. Add these environment variables:
+
+   | Key | Value |
+   |---|---|
+   | `AGENT_PROVIDER` | `anthropic` |
+   | `ANTHROPIC_API_KEY` | your key |
+   | `ANTHROPIC_MODEL` | `claude-haiku-5-5` |
+   | `ACCESS_CODE` | a long random code, letters and numbers only |
+
+5. Set **Health Check Path** to `/health`, then deploy.
+
+> [!IMPORTANT]
+> Always set `ACCESS_CODE` on a public server. Without it, anyone can run plans on your API key.
+
 ## 🔌 The API
 
-With the app running, open <http://localhost:8000/docs> to try every call in the browser.
+With the app running, open <http://localhost:8000/docs> to try every call in the browser. On the live demo it is at <https://kpdc-agent-awqk.onrender.com/docs>.
 
 | Call | What it does |
 |---|---|
